@@ -50,7 +50,7 @@ export function ExpenseList({ groups, categoriesById, currency }: ExpenseListPro
           // remembers each day's real height once rendered.
           <section key={group.date} aria-labelledby={headingId} className="[contain-intrinsic-size:auto_300px] [content-visibility:auto]">
             <div className="mb-1 flex items-baseline justify-between gap-3 px-2 sm:px-3">
-              <h2 id={headingId} className="text-xs font-semibold tracking-wide text-muted uppercase">
+              <h2 id={headingId} className="text-sm font-medium text-muted">
                 {formatDayHeading(group.date)}
               </h2>
               <p className="tabular text-xs text-muted">

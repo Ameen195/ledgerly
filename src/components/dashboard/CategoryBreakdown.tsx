@@ -1,4 +1,5 @@
 import type { StoredCategory } from '../../hooks/useData'
+import { cn } from '../../lib/cn'
 import { formatMinor } from '../../lib/money'
 import type { CategoryTotal } from '../../lib/summary'
 import { ChartDataTable } from '../charts/ChartDataTable'
@@ -14,9 +15,14 @@ interface CategoryBreakdownProps {
   limit?: number
   donutSize?: number
   layout?: 'stacked' | 'side-by-side'
+  /**
+   * Show the donut. Without it (the dashboard), the list is the whole view and
+   * its bars are neutral, so category colours don't compete with the main chart.
+   */
+  showDonut?: boolean
 }
 
-/** Donut + legend list with share bars. The list itself is readable text, not just colour. */
+/** Donut (optional) + ranked list with share bars. The list itself is readable text, not just colour. */
 export function CategoryBreakdown({
   totals,
   categoriesById,
@@ -25,6 +31,7 @@ export function CategoryBreakdown({
   limit,
   donutSize = 180,
   layout = 'stacked',
+  showDonut = true,
 }: CategoryBreakdownProps) {
   const slices = totals.map((t) => {
     const category = categoriesById.get(t.categoryId)
@@ -44,10 +51,10 @@ export function CategoryBreakdown({
   const hiddenTotal = hidden.reduce((s, x) => s + x.totalMinor, 0)
 
   return (
-    <div className={layout === 'side-by-side' ? 'grid items-center gap-6 md:grid-cols-[auto_1fr]' : ''}>
-      <CategoryDonut slices={slices} totalMinor={totalMinor} currency={currency} size={donutSize} />
+    <div className={showDonut && layout === 'side-by-side' ? 'grid items-center gap-6 md:grid-cols-[auto_1fr]' : ''}>
+      {showDonut ? <CategoryDonut slices={slices} totalMinor={totalMinor} currency={currency} size={donutSize} /> : null}
 
-      <div className={layout === 'side-by-side' ? '' : 'mt-5'}>
+      <div className={showDonut && layout !== 'side-by-side' ? 'mt-5' : ''}>
         <ul className="space-y-3">
           {shown.map((s) => (
             <li key={s.categoryId} className="flex items-center gap-3">
@@ -55,11 +62,14 @@ export function CategoryBreakdown({
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="truncate font-medium text-ink">{s.name}</span>
-                  <span className="tabular shrink-0 font-semibold text-ink">{formatMinor(s.totalMinor, currency)}</span>
+                  <span className="tabular shrink-0 font-medium text-ink">{formatMinor(s.totalMinor, currency)}</span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(s.share * 100, 1)}%`, backgroundColor: s.color }} />
+                    <div
+                      className={cn('h-full rounded-full', !showDonut && 'bg-muted/60')}
+                      style={{ width: `${Math.max(s.share * 100, 1)}%`, backgroundColor: showDonut ? s.color : undefined }}
+                    />
                   </div>
                   <span className="tabular w-9 shrink-0 text-right text-xs text-muted">{Math.round(s.share * 100)}%</span>
                 </div>

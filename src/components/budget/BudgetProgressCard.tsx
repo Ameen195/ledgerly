@@ -76,7 +76,7 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
       />
 
       <p className="text-sm text-muted">
-        <span className="tabular text-xl font-semibold tracking-tight text-ink">{formatMinor(spentMinor, currency)}</span>{' '}
+        <span className="ledger-rule tabular text-xl font-medium text-ink">{formatMinor(spentMinor, currency)}</span>{' '}
         of <span className="tabular">{formatMinor(budget.limitMinor, currency)}</span>
       </p>
 
@@ -111,7 +111,7 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
           <p>
             {status.state === 'over'
               ? `You’re ${formatMinor(status.overMinor, currency)} over your ${monthName} budget.`
-              : `Heads up: you’ve used ${percentUsed}% of your ${monthName} budget.`}
+              : `You’ve used ${percentUsed}% of your ${monthName} budget.`}
           </p>
         </div>
       ) : (

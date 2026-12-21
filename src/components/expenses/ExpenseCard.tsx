@@ -46,7 +46,7 @@ export function ExpenseCard({ expense, category, currency, showDate }: ExpenseCa
           <span className="sr-only">,</span>
         </span>
       </span>
-      <span className="tabular relative shrink-0 text-[15px] font-semibold text-ink">
+      <span className="tabular relative shrink-0 text-[15px] font-medium text-ink">
         {amount}
         <span className="sr-only">,</span>
       </span>

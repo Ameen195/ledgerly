@@ -179,6 +179,16 @@
   animation: pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Ledger rule: the accountant's double underline under a total. Used only on
+ * the month total and the budget amount, never elsewhere.
+ */
+@utility ledger-rule {
+  display: inline-block;
+  padding-bottom: 4px;
+  border-bottom: 3px double color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 /* Amounts line up in columns when every digit has the same width. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
