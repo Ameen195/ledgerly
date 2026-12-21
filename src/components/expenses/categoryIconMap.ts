@@ -1,0 +1,50 @@
+import {
+  Baby,
+  Briefcase,
+  Car,
+  CircleEllipsis,
+  Clapperboard,
+  Coffee,
+  Dumbbell,
+  Fuel,
+  Gift,
+  GraduationCap,
+  HeartPulse,
+  House,
+  PawPrint,
+  Plane,
+  Receipt,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Utensils,
+  Wifi,
+  type LucideIcon,
+} from 'lucide-react'
+import type { CategoryIconKey } from '../../lib/categories'
+
+/** Maps stored icon keys to Lucide components (imported individually, so tree-shaken). */
+export const CATEGORY_ICONS: Record<CategoryIconKey, LucideIcon> = {
+  utensils: Utensils,
+  car: Car,
+  'shopping-bag': ShoppingBag,
+  receipt: Receipt,
+  'heart-pulse': HeartPulse,
+  clapperboard: Clapperboard,
+  plane: Plane,
+  'circle-ellipsis': CircleEllipsis,
+  house: House,
+  'graduation-cap': GraduationCap,
+  gift: Gift,
+  coffee: Coffee,
+  fuel: Fuel,
+  smartphone: Smartphone,
+  'paw-print': PawPrint,
+  dumbbell: Dumbbell,
+  baby: Baby,
+  briefcase: Briefcase,
+  wifi: Wifi,
+  shirt: Shirt,
+}
+
+export const FALLBACK_ICON = CircleEllipsis

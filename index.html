@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ledgerly — Offline Expense Tracker</title>
+    <meta
+      name="description"
+      content="A private, offline-first expense tracker. Track spending, budgets and monthly insights. All data stays on your device."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="apple-mobile-web-app-title" content="Ledgerly" />
+    <meta name="theme-color" content="#0F1113" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash of the wrong theme.
+      // Mirrors src/lib/theme.ts; src/lib/theme.test.ts runs this exact script to keep them in sync.
+      ;(function () {
+        var theme = 'system'
+        try {
+          var raw = localStorage.getItem('ledgerly:settings')
+          var saved = raw && JSON.parse(raw).state.theme
+          if (saved === 'light' || saved === 'dark' || saved === 'system') theme = saved
+        } catch (e) {}
+        var dark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        var metas = document.querySelectorAll('meta[name="theme-color"]')
+        for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', dark ? '#0F1113' : '#FAFAF7')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Ledgerly needs JavaScript enabled to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
