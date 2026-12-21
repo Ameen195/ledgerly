@@ -28,7 +28,7 @@ export function CardHeader({ title, id, action, description }: CardHeaderProps) 
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="text-sm font-semibold text-ink">
+        <h2 id={id} className="text-sm font-medium text-ink">
           {title}
         </h2>
         {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}

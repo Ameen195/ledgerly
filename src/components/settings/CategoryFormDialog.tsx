@@ -128,9 +128,9 @@ function CategoryForm({ category, categories, onDone }: { category: StoredCatego
                 key={hex}
                 title={CATEGORY_COLOR_NAMES[hex]}
                 className={cn(
-                  'grid size-10 cursor-pointer place-items-center rounded-full border-2 transition-transform',
+                  'grid size-10 cursor-pointer place-items-center rounded-full border-2 transition-colors duration-150',
                   'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
-                  checked ? 'scale-110 border-ink' : 'border-transparent hover:scale-105',
+                  checked ? 'border-ink' : 'border-transparent hover:border-line-strong',
                 )}
               >
                 <input type="radio" name="category-color" value={hex} checked={checked} onChange={() => setColor(hex)} className="sr-only" aria-label={CATEGORY_COLOR_NAMES[hex]} />

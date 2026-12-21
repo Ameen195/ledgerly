@@ -51,7 +51,7 @@ export default function DashboardPage() {
       <title>Dashboard · Ledgerly</title>
       <PageHeader
         title="Dashboard"
-        description={`${formatMonthLabel(month)} at a glance`}
+        description={formatMonthLabel(month)}
         actions={
           <div className="hidden sm:block">
             <Button onClick={openAddExpense} leadingIcon={<Plus aria-hidden="true" className="size-4" />}>
@@ -127,11 +127,15 @@ function MonthTotalCard({ month, expenses, previousExpenses, currency }: MonthTo
       {loading ? (
         <Skeleton className="mt-2 h-10 w-48" />
       ) : (
-        <p className="tabular mt-1 text-4xl font-semibold tracking-tight text-ink sm:text-[44px]">{formatMinor(total, currency)}</p>
+        <p className="mt-1">
+          <span className="ledger-rule tabular text-4xl font-medium text-ink sm:text-[44px] sm:tracking-[-0.02em]">
+            {formatMinor(total, currency)}
+          </span>
+        </p>
       )}
 
       {!loading && total > 0 ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <ChangeBadge change={change} comparedTo={formatMonthShort(previousMonth)} currency={currency} />
           <span>
             <span className="tabular font-medium text-ink">{formatMinor(averagePerDay(total, month, today), currency)}</span> per day
@@ -143,7 +147,7 @@ function MonthTotalCard({ month, expenses, previousExpenses, currency }: MonthTo
       ) : null}
 
       <div className="mt-6 border-t border-line pt-5">
-        <h3 className="mb-3 text-sm font-semibold text-ink">Daily spending</h3>
+        <h3 className="mb-3 text-sm font-medium text-ink">Daily spending</h3>
         {loading ? (
           <Skeleton className="h-[180px] w-full" />
         ) : total === 0 ? (
@@ -191,11 +195,11 @@ function CategoryOverviewCard({ expenses, categoriesById, currency }: CategoryOv
     <Card as="section" aria-labelledby="categories-title">
       <CardHeader id="categories-title" title="Where it went" description="Top categories this month" />
       {expenses === undefined ? (
-        <Skeleton className="mx-auto size-[180px] rounded-full" />
+        <Skeleton className="h-40 w-full" />
       ) : byCategory.length === 0 ? (
         <EmptyState icon={PieIcon} title="Nothing to break down yet" description="Categories appear once you add expenses." className="py-8" />
       ) : (
-        <CategoryBreakdown totals={byCategory} categoriesById={categoriesById} totalMinor={sumMinor(expenses)} currency={currency} limit={5} />
+        <CategoryBreakdown totals={byCategory} categoriesById={categoriesById} totalMinor={sumMinor(expenses)} currency={currency} limit={5} showDonut={false} />
       )}
     </Card>
   )

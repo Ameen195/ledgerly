@@ -16,6 +16,7 @@ export function Sidebar() {
       </div>
 
       <Button
+        variant="secondary"
         onClick={openAddExpense}
         className="mt-8 w-full"
         leadingIcon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.25} />}
@@ -48,7 +49,7 @@ export function Sidebar() {
                     />
                     <Icon
                       aria-hidden="true"
-                      className={cn('size-[18px]', isActive ? 'text-accent' : 'text-muted group-hover:text-ink')}
+                      className={cn('size-[18px]', isActive ? 'text-ink' : 'text-muted group-hover:text-ink')}
                       strokeWidth={1.75}
                     />
                     {label}

@@ -81,7 +81,7 @@ export function Dialog({
         <div className="max-h-[92dvh] overflow-y-auto rounded-t-2xl border border-line bg-surface shadow-overlay sm:rounded-card">
           <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
             <div className="min-w-0">
-              <h2 id={titleId} className="text-lg font-semibold tracking-tight">
+              <h2 id={titleId} className="text-lg font-medium">
                 {title}
               </h2>
               {description ? (

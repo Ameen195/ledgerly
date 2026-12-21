@@ -99,7 +99,7 @@ function BudgetForm({ month, budgets, onDone }: { month: string; budgets: Budget
                 setAmount(e.target.value)
                 setError(undefined)
               }}
-              className={controlClasses(Boolean(error), 'tabular h-14 pl-11 text-2xl font-semibold tracking-tight')}
+              className={controlClasses(Boolean(error), 'tabular h-14 pl-11 text-2xl font-medium')}
             />
           </div>
         )}

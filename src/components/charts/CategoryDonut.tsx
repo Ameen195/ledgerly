@@ -67,8 +67,8 @@ export default function CategoryDonut({ slices, totalMinor, currency, size = 200
       </PieChart>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-center">
         <div>
-          <p className="text-[11px] font-medium tracking-wide text-muted uppercase">Total</p>
-          <p className="tabular mt-0.5 text-lg font-semibold tracking-tight text-ink">
+          <p className="text-xs text-muted">Total</p>
+          <p className="tabular mt-0.5 text-lg font-medium text-ink">
             {formatMinor(totalMinor, currency, { compact: totalMinor >= 10_000_000 })}
           </p>
         </div>

@@ -14,7 +14,7 @@ interface DailyBarChartProps {
   height?: number
 }
 
-/** Spending per day of the month. Quiet bars, today in full gold. */
+/** Spending per day of the month. Neutral bars, only today in gold. */
 export default function DailyBarChart({ days, currency, highlightDate, height = 220 }: DailyBarChartProps) {
   const animate = useChartAnimation(days.map((d) => d.totalMinor).join(','))
   const colors = useThemeColors()
@@ -69,7 +69,7 @@ export default function DailyBarChart({ days, currency, highlightDate, height = 
           animationDuration={500}
           shape={(props) => {
             const isHighlight = days[props.index]?.date === highlightDate
-            return <Rectangle {...props} fill={colors.accent} fillOpacity={isHighlight ? 1 : 0.8} />
+            return <Rectangle {...props} fill={isHighlight ? colors.accent : colors.muted} fillOpacity={isHighlight ? 1 : 0.55} />
           }}
         />
       </BarChart>

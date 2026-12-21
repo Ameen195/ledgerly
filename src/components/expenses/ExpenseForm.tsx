@@ -106,7 +106,7 @@ export function ExpenseForm({
               value={values.amount}
               onChange={(e) => set('amount')(e.target.value)}
               autoFocus={!onDelete}
-              className={controlClasses(Boolean(errors.amount), 'tabular h-14 pl-11 text-2xl font-semibold tracking-tight')}
+              className={controlClasses(Boolean(errors.amount), 'tabular h-14 pl-11 text-2xl font-medium')}
             />
           </div>
         )}

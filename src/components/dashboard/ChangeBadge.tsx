@@ -24,10 +24,10 @@ export function ChangeBadge({ change, comparedTo, currency }: ChangeBadgeProps) 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
-        change.direction === 'up' && 'bg-warning-soft text-warning',
-        change.direction === 'down' && 'bg-success-soft text-success',
-        change.direction === 'flat' && 'bg-elevated text-muted',
+        'inline-flex items-center gap-1 font-medium',
+        change.direction === 'up' && 'text-warning',
+        change.direction === 'down' && 'text-success',
+        change.direction === 'flat' && 'text-muted',
       )}
     >
       <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
