@@ -21,6 +21,7 @@ import {
   type StoredExpense,
 } from '../hooks/useData'
 import { useBackupState } from '../hooks/useDataTransfer'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { resolveBudget } from '../lib/budget'
 import { currentMonth, formatMonthLabel, shiftMonth } from '../lib/dates'
 import { cn } from '../lib/cn'
@@ -42,6 +43,7 @@ export default function DashboardPage() {
   const currency = useStoredCurrency()
   const budgets = useBudgets()
   const backup = useBackupState()
+  const wide = useMediaQuery('(min-width: 80rem)') // Tailwind's xl
 
   const header = (
     <>
@@ -75,6 +77,25 @@ export default function DashboardPage() {
   const sparse = !empty && expenses.length <= SPARSE_LIMIT
   const openImport = () => setImportState('open')
 
+  // Chart first on wide screens, recent transactions first below that. They
+  // swap places in the document, not with CSS `order`, so that Tab and screen
+  // readers follow what is on screen. The keys keep both mounted when they swap.
+  const main = (
+    <div key="main" className={cn('min-w-0', recent.length > 0 ? 'xl:col-span-2' : 'xl:col-span-3')}>
+      {empty ? (
+        <StartCard month={month} hasHistory={firstExpenseDate !== null} onImport={openImport} />
+      ) : (
+        <SpendingPaceCard month={month} expenses={expenses} limitMinor={resolveBudget(budgets, month)?.limitMinor ?? null} currency={currency} />
+      )}
+    </div>
+  )
+  const latest =
+    recent.length > 0 ? (
+      <div key="recent" className="min-w-0">
+        <RecentTransactions expenses={recent} categoriesById={categoriesById} currency={currency} />
+      </div>
+    ) : null
+
   return (
     <>
       {header}
@@ -96,25 +117,14 @@ export default function DashboardPage() {
         <BackupReminder state={backup} />
 
         <div className="grid gap-4 md:gap-6 xl:grid-cols-3">
-          <div className={cn('min-w-0', empty ? (recent.length > 0 ? 'xl:col-span-2' : 'xl:col-span-3') : 'order-2 xl:order-none xl:col-span-2')}>
-            {empty ? (
-              <StartCard month={month} hasHistory={firstExpenseDate !== null} onImport={openImport} />
-            ) : (
-              <SpendingPaceCard month={month} expenses={expenses} limitMinor={resolveBudget(budgets, month)?.limitMinor ?? null} currency={currency} />
-            )}
-          </div>
-          {recent.length > 0 ? (
-            <div className={cn('min-w-0', !empty && 'order-1 xl:order-none')}>
-              <RecentTransactions expenses={recent} categoriesById={categoriesById} currency={currency} />
-            </div>
-          ) : null}
+          {wide || empty ? [main, latest] : [latest, main]}
           {!empty ? (
-            <div className={cn('order-3 min-w-0 xl:order-none', sparse ? 'xl:col-span-2' : 'xl:col-span-3')}>
+            <div className={cn('min-w-0', sparse ? 'xl:col-span-2' : 'xl:col-span-3')}>
               <CategoryOverviewCard expenses={expenses} categoriesById={categoriesById} currency={currency} />
             </div>
           ) : null}
           {sparse ? (
-            <div className="order-4 min-w-0 xl:order-none">
+            <div className="min-w-0">
               <SparseTip
                 month={month}
                 transactionCount={expenses.length}

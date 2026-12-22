@@ -1,14 +1,14 @@
-import { CalendarDays, CircleCheck, OctagonAlert, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import type { Budget } from '../../types/domain'
-import { budgetStatus, dailyAllowance, projectMonthEnd, resolveBudget } from '../../lib/budget'
+import { budgetStatus, dailyAllowance, resolveBudget } from '../../lib/budget'
 import { cn } from '../../lib/cn'
 import { elapsedDays, type MonthComparison } from '../../lib/summary'
-import { formatMonthLabel, formatMonthShort, shiftMonth, todayIso } from '../../lib/dates'
+import { formatMonthLabel, formatMonthShort, shiftMonth } from '../../lib/dates'
 import { formatMinor, roundDownEstimate } from '../../lib/money'
 import { useUiStore } from '../../store/uiStore'
+import { BudgetBar, BudgetStatusChip } from '../budget/BudgetStatus'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
-import { ProgressBar } from '../ui/ProgressBar'
 import { AnimatedAmount } from './AnimatedAmount'
 import { ChangeBadge } from './ChangeBadge'
 
@@ -110,50 +110,15 @@ function Remaining({ month, spentMinor, limitMinor, currency }: BudgetPartProps)
   )
 }
 
-type Status = { label: string; icon: LucideIcon; tone: 'success' | 'warning' | 'danger' }
-
-const CHIP_COLORS: Record<Status['tone'], string> = {
-  success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-warning',
-  danger: 'bg-danger-soft text-danger',
-}
-
 function BudgetProgress({ month, spentMinor, limitMinor, currency }: BudgetPartProps) {
   const openBudgetDialog = useUiStore((s) => s.openBudgetDialog)
-  const monthName = formatMonthLabel(month).split(' ')[0]
-  const { state, ratio, remainingMinor, overMinor } = budgetStatus(spentMinor, limitMinor)
-  const percentUsed = Math.round(ratio * 100)
-  const projection = projectMonthEnd(spentMinor, month, todayIso())
-
-  // Under 80% but heading past the limit isn't "on track", and the pace chart
-  // below would contradict it, so that case only claims what is true today.
-  const status: Status =
-    state === 'over'
-      ? { label: 'Over budget', icon: OctagonAlert, tone: 'danger' }
-      : state === 'warning'
-        ? { label: 'Near limit', icon: TriangleAlert, tone: 'warning' }
-        : { label: projection !== null && projection > limitMinor ? 'Within budget' : 'On track', icon: CircleCheck, tone: 'success' }
-  const Icon = status.icon
+  const percentUsed = Math.round(budgetStatus(spentMinor, limitMinor).ratio * 100)
 
   return (
     <div className="mt-6">
-      <ProgressBar
-        className="h-3"
-        animateIn
-        value={ratio}
-        tone={status.tone}
-        label={`${monthName} budget used`}
-        valueText={
-          state === 'over'
-            ? `${percentUsed}% used, ${formatMinor(overMinor, currency)} over budget`
-            : `${percentUsed}% used, ${formatMinor(remainingMinor, currency)} left`
-        }
-      />
+      <BudgetBar month={month} spentMinor={spentMinor} limitMinor={limitMinor} currency={currency} />
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-        <span className={cn('inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium', CHIP_COLORS[status.tone])}>
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
-          {status.label}
-        </span>
+        <BudgetStatusChip month={month} spentMinor={spentMinor} limitMinor={limitMinor} />
         <span>
           <span className="tabular font-medium text-ink">{percentUsed}%</span> of <span className="tabular">{formatMinor(limitMinor, currency)}</span>
         </span>

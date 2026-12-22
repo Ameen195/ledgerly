@@ -203,16 +203,6 @@
 }
 
 /*
- * Ledger rule: the accountant's double underline under a total. Used only on
- * the budget amount on the Insights page.
- */
-@utility ledger-rule {
-  display: inline-block;
-  padding-bottom: 4px;
-  border-bottom: 3px double color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-/*
  * A category's display colour for the current theme, as var(--category).
  * The two inputs come from categoryColorVars() in lib/categoryColor.ts.
  */

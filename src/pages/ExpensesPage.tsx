@@ -62,7 +62,7 @@ export default function ExpensesPage() {
   return (
     <>
       <title>Expenses · Ledgerly</title>
-      <PageHeader title="Expenses" description="Every transaction, grouped by day." actions={<div className="hidden sm:block">{addButton}</div>} />
+      <PageHeader title="Expenses" description="Every transaction, grouped by day." actions={<div className="hidden sm:block lg:hidden">{addButton}</div>} />
 
       {/* Fixed-height rows that render from the first paint, so nothing jumps when data arrives. */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">

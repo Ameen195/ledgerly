@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { budgetStatus, dailyAllowance, detectBudgetCrossing, projectMonthEnd, resolveBudget } from './budget'
+import { budgetHealth, budgetStatus, dailyAllowance, detectBudgetCrossing, projectMonthEnd, resolveBudget } from './budget'
 
 describe('resolveBudget', () => {
   const budgets = [
@@ -59,6 +59,29 @@ describe('projectMonthEnd', () => {
   it('is null for other months or with no spending', () => {
     expect(projectMonthEnd(10_000, '2026-11', '2026-12-10')).toBeNull()
     expect(projectMonthEnd(0, '2026-12', '2026-12-10')).toBeNull()
+  })
+})
+
+describe('budgetHealth', () => {
+  // Day 10 of 31: spending x means heading for 3.1x.
+  const health = (spent: number, month = '2026-12') => budgetHealth(spent, 10_000, month, '2026-12-10')
+
+  it('is on track only while the month-end estimate fits the budget', () => {
+    expect(health(0)).toBe('on-track')
+    expect(health(3_200)).toBe('on-track') // heading for 9,920
+    expect(health(3_300)).toBe('within') // heading for 10,230
+    expect(health(7_900)).toBe('within')
+  })
+
+  it('warns near the limit and once over it, whatever the estimate', () => {
+    expect(health(8_000)).toBe('near-limit')
+    expect(health(10_000)).toBe('near-limit')
+    expect(health(10_001)).toBe('over')
+  })
+
+  it('describes a finished month by its result, not as "on track"', () => {
+    expect(health(1_000, '2026-11')).toBe('within')
+    expect(health(12_000, '2026-11')).toBe('over')
   })
 })
 

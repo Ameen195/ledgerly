@@ -1,14 +1,13 @@
-import { CircleCheck, PiggyBank, TriangleAlert } from 'lucide-react'
+import { PiggyBank } from 'lucide-react'
 import type { Budget } from '../../types/domain'
 import { budgetStatus, dailyAllowance, projectMonthEnd, resolveBudget } from '../../lib/budget'
-import { cn } from '../../lib/cn'
-import { formatMonthLabel, todayIso } from '../../lib/dates'
-import { formatMinor } from '../../lib/money'
+import { formatMonthLabel } from '../../lib/dates'
+import { formatMinor, roundDownEstimate } from '../../lib/money'
 import { useUiStore } from '../../store/uiStore'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
-import { ProgressBar } from '../ui/ProgressBar'
 import { Skeleton } from '../ui/Skeleton'
+import { BudgetBar, BudgetStatusChip } from './BudgetStatus'
 
 interface BudgetProgressCardProps {
   month: string
@@ -17,7 +16,7 @@ interface BudgetProgressCardProps {
   currency: string
 }
 
-/** Budget limit, progress bar, and a clear warning when close to or over the limit. */
+/** Budget limit, progress and status, with the same rules and colours as the Dashboard hero. */
 export function BudgetProgressCard({ month, spentMinor, budgets, currency }: BudgetProgressCardProps) {
   const openBudgetDialog = useUiStore((s) => s.openBudgetDialog)
   const monthName = formatMonthLabel(month).split(' ')[0]
@@ -55,12 +54,11 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
     )
   }
 
-  const status = budgetStatus(spentMinor, budget.limitMinor)
-  const today = todayIso()
-  const allowance = dailyAllowance(status.remainingMinor, month, today)
-  const projection = projectMonthEnd(spentMinor, month, today)
-  const percentUsed = Math.round(status.ratio * 100)
-  const tone = status.state === 'over' ? 'danger' : status.state === 'warning' ? 'warning' : 'accent'
+  const { limitMinor } = budget
+  const status = budgetStatus(spentMinor, limitMinor)
+  const allowance = dailyAllowance(status.remainingMinor, month)
+  const projection = projectMonthEnd(spentMinor, month)
+  const showProjection = projection !== null && status.state !== 'over' && projection > limitMinor
 
   return (
     <Card as="section" aria-labelledby={titleId}>
@@ -75,61 +73,39 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
         }
       />
 
-      <p className="text-sm text-muted">
-        <span className="ledger-rule tabular text-xl font-medium text-ink">{formatMinor(spentMinor, currency)}</span>{' '}
-        of <span className="tabular">{formatMinor(budget.limitMinor, currency)}</span>
+      <p className="mb-3 text-sm text-muted">
+        <span className="tabular text-xl font-semibold text-ink">{formatMinor(spentMinor, currency)}</span> of{' '}
+        <span className="tabular">{formatMinor(limitMinor, currency)}</span>
       </p>
 
-      <ProgressBar
-        className="mt-3"
-        value={status.ratio}
-        tone={tone}
-        label={`${monthName} budget used`}
-        valueText={
-          status.state === 'over'
-            ? `${percentUsed}% used, ${formatMinor(status.overMinor, currency)} over budget`
-            : `${percentUsed}% used, ${formatMinor(status.remainingMinor, currency)} left`
-        }
-      />
+      <BudgetBar month={month} spentMinor={spentMinor} limitMinor={limitMinor} currency={currency} />
 
-      <div className="mt-2 flex justify-between text-xs text-muted">
-        <span className="tabular">{percentUsed}% used</span>
-        <span className="tabular">
-          {status.state === 'over' ? `${formatMinor(status.overMinor, currency)} over` : `${formatMinor(status.remainingMinor, currency)} left`}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+        <BudgetStatusChip month={month} spentMinor={spentMinor} limitMinor={limitMinor} />
+        <span>
+          <span className="tabular font-medium text-ink">{Math.round(status.ratio * 100)}%</span> used
+        </span>
+        <span className="ml-auto">
+          <span className="tabular font-medium text-ink">
+            {formatMinor(status.state === 'over' ? status.overMinor : status.remainingMinor, currency)}
+          </span>{' '}
+          {status.state === 'over' ? 'over' : 'left'}
         </span>
       </div>
 
-      {status.state !== 'ok' ? (
-        <div
-          role="status"
-          className={cn(
-            'mt-4 flex items-start gap-2.5 rounded-control px-3 py-2.5 text-sm',
-            status.state === 'over' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning',
-          )}
-        >
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p>
-            {status.state === 'over'
-              ? `You’re ${formatMinor(status.overMinor, currency)} over your ${monthName} budget.`
-              : `You’ve used ${percentUsed}% of your ${monthName} budget.`}
-          </p>
-        </div>
-      ) : (
-        <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-          <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
-          On track
+      {allowance !== null || showProjection ? (
+        <p className="mt-3 text-sm text-muted">
           {allowance !== null ? (
             <>
-              {' · '}
-              <span className="tabular font-medium text-ink">{formatMinor(allowance, currency)}</span>/day available
+              <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(allowance), currency)}</span>/day available.{' '}
             </>
           ) : null}
-        </p>
-      )}
-
-      {projection !== null && status.state !== 'over' && projection > budget.limitMinor ? (
-        <p className="mt-2 text-xs text-muted">
-          At this pace you’ll spend about <span className="tabular font-medium text-ink">{formatMinor(projection, currency)}</span> by month end.
+          {showProjection ? (
+            <>
+              At this pace you’ll spend about <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(projection), currency)}</span> by
+              month end.
+            </>
+          ) : null}
         </p>
       ) : null}
     </Card>

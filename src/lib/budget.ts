@@ -66,6 +66,22 @@ export function projectMonthEnd(spentMinor: number, month: string, today: string
   return Math.round((spentMinor / elapsed) * daysInMonth(month))
 }
 
+/**
+ * "within": under 80%, but heading past the limit at the current pace, or the
+ * month is over. "on-track" is only claimed while the estimate fits the budget.
+ */
+export type BudgetHealth = 'on-track' | 'within' | 'near-limit' | 'over'
+
+/** The one status shown for a budget, everywhere it appears. */
+export function budgetHealth(spentMinor: number, limitMinor: number, month: string, today: string = todayIso()): BudgetHealth {
+  const { state } = budgetStatus(spentMinor, limitMinor)
+  if (state === 'over') return 'over'
+  if (state === 'warning') return 'near-limit'
+  if (month < today.slice(0, 7)) return 'within'
+  const projection = projectMonthEnd(spentMinor, month, today)
+  return projection !== null && projection > limitMinor ? 'within' : 'on-track'
+}
+
 export type BudgetCrossing = 'crossed-warning' | 'crossed-limit' | null
 
 /** Did a change in spending (e.g. adding an expense) cross a threshold? Used to show a one-off alert. */

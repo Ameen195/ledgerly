@@ -5,6 +5,9 @@ import { useEffect, useState, type RefObject } from 'react'
  * viewport. Used to mount heavy content, like charts, only when it's about to
  * be seen, instead of during page load. Without IntersectionObserver it is true
  * straight away.
+ *
+ * The first Tab press also counts: keyboard users move through the page faster
+ * than it scrolls, and would step past a chart that hasn't been mounted yet.
  */
 export function useNearViewport(ref: RefObject<Element | null>, rootMargin = '200px'): boolean {
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
@@ -21,8 +24,15 @@ export function useNearViewport(ref: RefObject<Element | null>, rootMargin = '20
       },
       { rootMargin },
     )
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') setNear(true)
+    }
     observer.observe(element)
-    return () => observer.disconnect()
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [ref, near, rootMargin])
 
   return near
