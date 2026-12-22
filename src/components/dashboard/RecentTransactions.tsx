@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { StoredCategory, StoredExpense } from '../../hooks/useData'
-import { formatDayHeading } from '../../lib/dates'
 import { ExpenseCard } from '../expenses/ExpenseCard'
 import { CardHeader } from '../ui/Card'
 import { DashboardCard } from './DashboardCard'
@@ -35,7 +34,6 @@ export function RecentTransactions({ expenses, categoriesById, currency }: Recen
                 expense={expense}
                 category={categoriesById.get(expense.categoryId)}
                 currency={currency}
-                showDate={formatDayHeading(expense.date)}
                 compact
               />
             </li>

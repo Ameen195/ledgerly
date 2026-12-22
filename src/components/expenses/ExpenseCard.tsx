@@ -2,6 +2,7 @@ import type { StoredCategory, StoredExpense } from '../../hooks/useData'
 import { UNKNOWN_CATEGORY_COLOR } from '../../lib/categoryColor'
 import { cn } from '../../lib/cn'
 import { formatMinor } from '../../lib/money'
+import { transactionText } from '../../lib/transactionText'
 import { useUiStore } from '../../store/uiStore'
 import { CategoryIcon } from './CategoryIcon'
 
@@ -9,8 +10,6 @@ interface ExpenseCardProps {
   expense: StoredExpense
   category: StoredCategory | undefined
   currency: string
-  /** Show the date under the title (for lists that aren't grouped by day). */
-  showDate?: string
   /** Slightly shorter rows, for short lists beside other cards. */
   compact?: boolean
 }
@@ -18,15 +17,11 @@ interface ExpenseCardProps {
 /**
  * One transaction row. The whole row is a button that opens the edit dialog.
  * Its accessible name is its visible text (so voice-control users can say what
- * they see); hidden separators make it read as "Lunch, Food, ₹250, edit".
+ * they see); hidden separators make it read as "Lunch, Food · Today, ₹250, edit".
  */
-export function ExpenseCard({ expense, category, currency, showDate, compact = false }: ExpenseCardProps) {
+export function ExpenseCard({ expense, category, currency, compact = false }: ExpenseCardProps) {
   const openEditExpense = useUiStore((s) => s.openEditExpense)
-  const categoryName = category?.name ?? 'Unknown category'
-  const title = expense.note || categoryName
-  // Beside a date, the category is only worth a mention if the title isn't already saying it.
-  const titleIsCategory = title.trim().toLowerCase() === categoryName.toLowerCase()
-  const details = showDate ? (titleIsCategory ? showDate : `${categoryName} · ${showDate}`) : categoryName
+  const { title, subtitle } = transactionText(expense, category?.name ?? 'Unknown category')
   const amount = formatMinor(expense.amountMinor, currency)
 
   return (
@@ -51,7 +46,7 @@ export function ExpenseCard({ expense, category, currency, showDate, compact = f
           <span className="sr-only">,</span>
         </span>
         <span className="relative block truncate text-[13px] text-muted">
-          {details}
+          {subtitle}
           <span className="sr-only">,</span>
         </span>
       </span>
