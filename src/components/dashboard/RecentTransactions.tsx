@@ -34,6 +34,7 @@ export function RecentTransactions({ expenses, categoriesById, currency }: Recen
                 expense={expense}
                 category={categoriesById.get(expense.categoryId)}
                 currency={currency}
+                showDate
                 compact
               />
             </li>
