@@ -79,6 +79,11 @@ export function useRecentExpenses(limit: number): StoredExpense[] | undefined {
   )
 }
 
+/** Date of the oldest expense, or null when there are none (one index lookup). */
+export function useFirstExpenseDate(): string | null | undefined {
+  return useLiveQuery(async () => (await db.expenses.orderBy('date').first())?.date ?? null, [])
+}
+
 export function useBudgets(): Budget[] | undefined {
   return useLiveQuery(() => db.budgets.toArray(), [])
 }

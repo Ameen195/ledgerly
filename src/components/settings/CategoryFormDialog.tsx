@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { addCategory, updateCategory } from '../../db/repositories'
 import type { StoredCategory } from '../../hooks/useData'
 import { CATEGORY_COLOR_NAMES, CATEGORY_COLORS, CATEGORY_ICON_KEYS, CATEGORY_ICON_LABELS, type CategoryIconKey } from '../../lib/categories'
+import { categoryColorVars } from '../../lib/categoryColor'
 import { suggestCategoryColor } from '../../lib/categoryManagement'
 import { cn } from '../../lib/cn'
 import { describeWriteError } from '../../lib/dbErrors'
@@ -134,7 +135,7 @@ function CategoryForm({ category, categories, onDone }: { category: StoredCatego
                 )}
               >
                 <input type="radio" name="category-color" value={hex} checked={checked} onChange={() => setColor(hex)} className="sr-only" aria-label={CATEGORY_COLOR_NAMES[hex]} />
-                <span aria-hidden="true" className="size-7 rounded-full" style={{ backgroundColor: hex }} />
+                <span aria-hidden="true" className="category-color size-7 rounded-full bg-(--category)" style={categoryColorVars(hex)} />
               </label>
             )
           })}

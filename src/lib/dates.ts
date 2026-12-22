@@ -86,6 +86,11 @@ export function formatDayHeading(date: string, today: string = todayIso()): stri
   }).format(parseIsoDate(date))
 }
 
+/** "2026-12-05" -> "5 Dec" (where the year is already clear) */
+export function formatDayMonth(date: string): string {
+  return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: 'numeric', month: 'short' }).format(parseIsoDate(date))
+}
+
 /** "2026-12-05" -> "5 Dec 2026" */
 export function formatShortDate(date: string): string {
   return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }).format(

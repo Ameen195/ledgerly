@@ -7,7 +7,7 @@
 export interface CurrencyOption {
   code: string
   label: string
-  /** Locale used for grouping, e.g. en-IN gives ₹1,25,000.00 (lakh grouping). */
+  /** Locale used for grouping, e.g. en-IN gives ₹1,25,000 (lakh grouping). */
   locale: string
 }
 
@@ -78,17 +78,23 @@ export function minorToDecimalString(minor: number): string {
 
 const formatterCache = new Map<string, Intl.NumberFormat>()
 
-function getFormatter(currency: string, compact: boolean): Intl.NumberFormat {
-  const key = `${currency}|${compact}`
+type AmountStyle = 'whole' | 'decimal' | 'compact'
+
+const DIGITS: Record<AmountStyle, Intl.NumberFormatOptions> = {
+  whole: { minimumFractionDigits: 0, maximumFractionDigits: 0 },
+  decimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  compact: { notation: 'compact', maximumFractionDigits: 1 },
+}
+
+function getFormatter(currency: string, style: AmountStyle): Intl.NumberFormat {
+  const key = `${currency}|${style}`
   let formatter = formatterCache.get(key)
   if (!formatter) {
     const { code, locale } = getCurrency(currency)
     formatter = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: code,
-      ...(compact
-        ? { notation: 'compact', maximumFractionDigits: 1 }
-        : { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      ...DIGITS[style],
     })
     formatterCache.set(key, formatter)
   }
@@ -97,18 +103,29 @@ function getFormatter(currency: string, compact: boolean): Intl.NumberFormat {
 
 /** Just the symbol, e.g. "₹" for INR (used as an input prefix). */
 export function currencySymbol(currency: string): string {
-  const part = getFormatter(currency, false)
+  const part = getFormatter(currency, 'whole')
     .formatToParts(0)
     .find((p) => p.type === 'currency')
   return part?.value ?? currency
 }
 
 /**
- * Format minor units for display: formatMinor(125050, 'INR') -> "₹1,250.50".
+ * Format minor units for display. Whole amounts drop the decimals ("₹1,250"),
+ * anything else keeps both ("₹1,250.50"), so no amount is ever rounded.
  * `compact` gives short labels for chart axes, e.g. "₹1.3K".
  */
 export function formatMinor(minor: number, currency: string, options: { compact?: boolean } = {}): string {
-  return getFormatter(currency, options.compact ?? false).format(minor / MINOR_UNITS_PER_MAJOR)
+  const style = options.compact ? 'compact' : minor % MINOR_UNITS_PER_MAJOR === 0 ? 'whole' : 'decimal'
+  return getFormatter(currency, style).format(minor / MINOR_UNITS_PER_MAJOR)
+}
+
+/**
+ * For estimates such as "₹861/day": from 100 up, the paise suggest a precision
+ * the figure doesn't have, so round down to a whole amount. Never use it on a
+ * recorded amount or a total.
+ */
+export function roundDownEstimate(minor: number): number {
+  return minor >= 100 * MINOR_UNITS_PER_MAJOR ? Math.floor(minor / MINOR_UNITS_PER_MAJOR) * MINOR_UNITS_PER_MAJOR : minor
 }
 
 export interface CurrencyChangePreviewRow {

@@ -11,6 +11,7 @@ import { Skeleton } from '../ui/Skeleton'
  */
 const CategoryDonutImpl = lazy(() => import('./CategoryDonut'))
 const DailyBarChartImpl = lazy(() => import('./DailyBarChart'))
+const SpendingPaceChartImpl = lazy(() => import('./SpendingPaceChart'))
 
 export function CategoryDonut(props: ComponentProps<typeof CategoryDonutImpl>) {
   const size = props.size ?? 200
@@ -22,6 +23,24 @@ export function CategoryDonut(props: ComponentProps<typeof CategoryDonutImpl>) {
       {near ? (
         <Suspense fallback={fallback}>
           <CategoryDonutImpl {...props} />
+        </Suspense>
+      ) : (
+        fallback
+      )}
+    </div>
+  )
+}
+
+export function SpendingPaceChart(props: ComponentProps<typeof SpendingPaceChartImpl>) {
+  const height = props.height ?? 200
+  const ref = useRef<HTMLDivElement>(null)
+  const near = useNearViewport(ref)
+  const fallback = <Skeleton className="w-full" style={{ height }} />
+  return (
+    <div ref={ref}>
+      {near ? (
+        <Suspense fallback={fallback}>
+          <SpendingPaceChartImpl {...props} />
         </Suspense>
       ) : (
         fallback

@@ -1,6 +1,7 @@
 import { Pie, PieChart, Sector, Tooltip } from 'recharts'
 import { useChartAnimation } from '../../hooks/useChartAnimation'
 import { useThemeColors } from '../../hooks/useThemeColors'
+import { categoryDisplayColors, UNKNOWN_CATEGORY_COLOR } from '../../lib/categoryColor'
 import { formatMinor } from '../../lib/money'
 import { ChartTooltipCard } from './ChartTooltip'
 
@@ -17,10 +18,12 @@ interface CategoryDonutProps {
   totalMinor: number
   currency: string
   size?: number
+  /** Text for the middle; the month total when left out. */
+  center?: { label: string; value: string }
 }
 
-/** Category share donut with the month total in the middle. */
-export default function CategoryDonut({ slices, totalMinor, currency, size = 200 }: CategoryDonutProps) {
+/** Category share donut with the month total (or `center`) in the middle. */
+export default function CategoryDonut({ slices, totalMinor, currency, size = 200, center }: CategoryDonutProps) {
   const animate = useChartAnimation(slices.map((s) => `${s.name}:${s.share}`).join('|'))
   const colors = useThemeColors()
 
@@ -49,7 +52,7 @@ export default function CategoryDonut({ slices, totalMinor, currency, size = 200
           endAngle={-270}
           isAnimationActive={animate}
           animationDuration={500}
-          shape={(props) => <Sector {...props} fill={slices[props.index]?.color} />}
+          shape={(props) => <Sector {...props} fill={categoryDisplayColors(slices[props.index]?.color ?? UNKNOWN_CATEGORY_COLOR)[colors.theme]} />}
         />
         <Tooltip
           cursor={false}
@@ -66,12 +69,19 @@ export default function CategoryDonut({ slices, totalMinor, currency, size = 200
         />
       </PieChart>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-        <div>
-          <p className="text-xs text-muted">Total</p>
-          <p className="tabular mt-0.5 text-lg font-medium text-ink">
-            {formatMinor(totalMinor, currency, { compact: totalMinor >= 10_000_000 })}
-          </p>
-        </div>
+        {center ? (
+          <div style={{ maxWidth: size * 0.58 }}>
+            <p className="tabular text-xl leading-tight font-semibold text-ink">{center.value}</p>
+            <p className="truncate text-xs text-muted">{center.label}</p>
+          </div>
+        ) : (
+          <div>
+            <p className="text-xs text-muted">Total</p>
+            <p className="tabular mt-0.5 text-lg font-medium text-ink">
+              {formatMinor(totalMinor, currency, { compact: totalMinor >= 10_000_000 })}
+            </p>
+          </div>
+        )}
       </div>
     </figure>
   )

@@ -28,7 +28,7 @@ export default function SettingsPage() {
       <title>Settings · Ledgerly</title>
       <PageHeader title="Settings" description="Appearance, currency, categories and your data." />
       {!ready ? (
-        <PageContentSkeleton label="Loading settings" columns="single" />
+        <PageContentSkeleton label="Loading settings" />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
           <div className="space-y-4 lg:space-y-5">

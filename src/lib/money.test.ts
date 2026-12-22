@@ -8,6 +8,7 @@ import {
   MAX_AMOUNT_MINOR,
   minorToDecimalString,
   parseAmountToMinor,
+  roundDownEstimate,
 } from './money'
 
 describe('parseAmountToMinor', () => {
@@ -81,12 +82,29 @@ describe('formatMinor', () => {
     expect(formatMinor(125050, 'USD')).toBe('$1,250.50')
   })
 
-  it('always shows two decimals', () => {
-    expect(formatMinor(5000, 'INR')).toBe('₹50.00')
+  it('drops the decimals when the amount is whole', () => {
+    expect(formatMinor(5000, 'INR')).toBe('₹50')
+    expect(formatMinor(10000000, 'INR')).toBe('₹1,00,000')
+    expect(formatMinor(0, 'INR')).toBe('₹0')
+  })
+
+  it('keeps both decimals when the amount is not whole', () => {
+    expect(formatMinor(99850, 'INR')).toBe('₹998.50')
+    expect(formatMinor(5, 'INR')).toBe('₹0.05')
+    expect(formatMinor(-99850, 'INR')).toBe('-₹998.50')
   })
 
   it('supports compact notation for chart axes', () => {
     expect(formatMinor(150000, 'USD', { compact: true })).toBe('$1.5K')
+  })
+})
+
+describe('roundDownEstimate', () => {
+  it('drops the paise from 100 up and keeps them on small amounts', () => {
+    expect(roundDownEstimate(86170)).toBe(86100)
+    expect(roundDownEstimate(10000)).toBe(10000)
+    expect(roundDownEstimate(9999)).toBe(9999)
+    expect(roundDownEstimate(435)).toBe(435)
   })
 })
 

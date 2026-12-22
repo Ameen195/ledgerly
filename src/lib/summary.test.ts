@@ -3,6 +3,7 @@ import type { Expense } from '../types/domain'
 import {
   averagePerDay,
   compareTotals,
+  compareWithPreviousMonth,
   dailyTotals,
   elapsedDays,
   expensesInMonth,
@@ -92,6 +93,41 @@ describe('compareTotals', () => {
 
   it('has no ratio when the previous month was zero', () => {
     expect(compareTotals(100, 0)).toEqual({ deltaMinor: 100, ratio: null, direction: 'up' })
+  })
+})
+
+describe('compareWithPreviousMonth', () => {
+  const november = [e('2026-11-01', 20000, 1), e('2026-11-22', 10000, 1), e('2026-11-28', 50000, 1)]
+  const base = { month: '2026-12', currentMinor: 15000, previousExpenses: november, firstExpenseDate: '2026-11-01' }
+
+  it('compares with the same days of last month, not the whole of it', () => {
+    expect(compareWithPreviousMonth({ ...base, today: '2026-12-22' })).toEqual({
+      kind: 'change',
+      change: { deltaMinor: -15000, ratio: -0.5, direction: 'down' },
+      throughDay: 22,
+    })
+  })
+
+  it('uses the whole previous month once the month is over, or is as long', () => {
+    const whole = { kind: 'change', change: { deltaMinor: -65000, ratio: -0.8125, direction: 'down' }, throughDay: null }
+    expect(compareWithPreviousMonth({ ...base, today: '2027-01-05' })).toEqual(whole)
+    expect(compareWithPreviousMonth({ ...base, today: '2026-12-30' })).toEqual(whole)
+  })
+
+  it('reports the first tracked month instead of a comparison', () => {
+    const first = { ...base, previousExpenses: [], today: '2026-12-22' }
+    expect(compareWithPreviousMonth({ ...first, firstExpenseDate: '2026-12-01' })).toEqual({ kind: 'first-month' })
+    expect(compareWithPreviousMonth({ ...first, firstExpenseDate: null })).toEqual({ kind: 'first-month' })
+  })
+
+  it('says when last month is empty but older months are not', () => {
+    const gap = { ...base, previousExpenses: [], firstExpenseDate: '2026-08-14', today: '2026-12-22' }
+    expect(compareWithPreviousMonth(gap)).toEqual({ kind: 'previous-empty' })
+  })
+
+  it('does not compare when last month had no spending by this day', () => {
+    const later = { ...base, previousExpenses: [e('2026-11-28', 50000, 1)], firstExpenseDate: '2026-11-28' }
+    expect(compareWithPreviousMonth({ ...later, today: '2026-12-10' })).toEqual({ kind: 'previous-later' })
   })
 })
 

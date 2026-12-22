@@ -30,11 +30,11 @@ export function ListSkeleton({ rows = 5, label = 'Loading' }: { rows?: number; l
  * this instead of per-card skeletons so the real content appears in one
  * piece: nothing already on screen moves when the data arrives (no layout shift).
  */
-export function PageContentSkeleton({ label, columns = 'split' }: { label: string; columns?: 'split' | 'single' }) {
+export function PageContentSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" className={cn('grid gap-4 lg:gap-5', columns === 'split' && 'lg:grid-cols-2 xl:grid-cols-3')}>
+    <div role="status" className="grid gap-4 lg:gap-5">
       <span className="sr-only">{label}</span>
-      <Skeleton className={cn('h-80 rounded-card', columns === 'split' && 'xl:col-span-2')} />
+      <Skeleton className="h-80 rounded-card" />
       <Skeleton className="h-80 rounded-card" />
     </div>
   )

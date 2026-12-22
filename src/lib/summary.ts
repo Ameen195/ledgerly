@@ -1,5 +1,5 @@
 import type { Expense } from '../types/domain'
-import { daysInMonth, monthRange, todayIso } from './dates'
+import { daysInMonth, monthRange, shiftMonth, todayIso } from './dates'
 
 /**
  * Pure calculations behind the dashboard and insights. Every function takes
@@ -94,6 +94,47 @@ export function compareTotals(currentMinor: number, previousMinor: number): Chan
     ratio: previousMinor === 0 ? null : deltaMinor / previousMinor,
     direction: deltaMinor > 0 ? 'up' : deltaMinor < 0 ? 'down' : 'flat',
   }
+}
+
+export type MonthComparison =
+  /** `throughDay`: compared with day 1 to this day of last month; null = the whole month. */
+  | { kind: 'change'; change: Change; throughDay: number | null }
+  /** Nothing was recorded before this month. */
+  | { kind: 'first-month' }
+  /** There are older expenses, but none last month. */
+  | { kind: 'previous-empty' }
+  /** Last month's spending all came later in the month than today. */
+  | { kind: 'previous-later' }
+
+/**
+ * Compare a month with the same days of the month before it. Setting 22 days
+ * against a full month would always look like a saving, and an empty previous
+ * month gives nothing to compare with, so those cases are reported separately.
+ */
+export function compareWithPreviousMonth({
+  month,
+  currentMinor,
+  previousExpenses,
+  firstExpenseDate,
+  today = todayIso(),
+}: {
+  month: string
+  currentMinor: number
+  previousExpenses: readonly Pick<Expense, 'date' | 'amountMinor'>[]
+  /** Date of the oldest expense, or null when there are none. */
+  firstExpenseDate: string | null
+  today?: string
+}): MonthComparison {
+  if (firstExpenseDate === null || firstExpenseDate >= monthRange(month).start) return { kind: 'first-month' }
+  if (sumMinor(previousExpenses) === 0) return { kind: 'previous-empty' }
+
+  const previousLength = daysInMonth(shiftMonth(month, -1))
+  const elapsed = elapsedDays(month, today)
+  const wholeMonth = elapsed >= daysInMonth(month) || elapsed >= previousLength
+  const sameDays = wholeMonth ? previousExpenses : previousExpenses.filter((e) => Number(e.date.slice(8, 10)) <= elapsed)
+  const previousMinor = sumMinor(sameDays)
+  if (previousMinor === 0) return { kind: 'previous-later' }
+  return { kind: 'change', change: compareTotals(currentMinor, previousMinor), throughDay: wholeMonth ? null : elapsed }
 }
 
 /** The single biggest expense day of a month, or null if nothing was spent. */

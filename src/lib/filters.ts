@@ -2,7 +2,7 @@ import type { Category, Expense } from '../types/domain'
 import { minorToDecimalString } from './money'
 
 export interface ExpenseFilters {
-  /** Free text: matches note, category name, or amount ("250" finds ₹250.00). */
+  /** Free text: matches note, category name, or amount ("250" finds ₹250). */
   query: string
   /** Category id, or null for all categories. */
   categoryId: number | null

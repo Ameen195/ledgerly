@@ -39,7 +39,7 @@
   --line: #e4e2dc;
   --line-strong: #cfccc4;
   --ink: #16191d;
-  --muted: #5f6670;
+  --muted: #4f5660; /* 7.4:1 on --surface, 6.6:1 on --elevated */
   --accent: #8a6a1f;
   --accent-hover: #75591a;
   --accent-soft: #f5edd9;
@@ -47,6 +47,7 @@
   --success: #2b7649; /* 4.78:1 on --success-soft, 5.54:1 on --surface (WCAG AA) */
   --success-soft: #e3f2e8;
   --warning: #a15c07;
+  --warning-fill: #c96a05; /* bars only (3.8:1): brighter than the text, so it doesn't read as the gold accent */
   --warning-soft: #fbefdc;
   --danger: #b3261e;
   --danger-soft: #fbe5e3;
@@ -60,7 +61,7 @@
   --line: #2a2f36;
   --line-strong: #3a414a;
   --ink: #ededef;
-  --muted: #9ba1a9;
+  --muted: #b0b6be; /* 8.6:1 on --surface, 7.9:1 on --elevated */
   --accent: #c9a24b;
   --accent-hover: #d8b465;
   --accent-soft: #2a2416;
@@ -68,6 +69,7 @@
   --success: #5cb87f;
   --success-soft: #16281e;
   --warning: #e0a43a;
+  --warning-fill: #e0a43a;
   --warning-soft: #2e2312;
   --danger: #f07167;
   --danger-soft: #2f1816;
@@ -91,6 +93,7 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -99,6 +102,7 @@
   --radius-control: 0.5rem;
 
   --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 1px 1px rgb(var(--shadow-color) / 0.04);
+  --shadow-raised: 0 4px 12px rgb(var(--shadow-color) / 0.08), 0 1px 2px rgb(var(--shadow-color) / 0.06);
   --shadow-overlay: 0 12px 32px rgb(var(--shadow-color) / 0.18), 0 2px 6px rgb(var(--shadow-color) / 0.1);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -163,6 +167,25 @@
   }
 }
 
+@keyframes fill-in {
+  from {
+    width: 0;
+  }
+}
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Progress bars fill from empty; charts draw from left to right. */
+.fill-in {
+  animation: fill-in 700ms var(--ease-out-soft);
+}
+.chart-reveal {
+  animation: chart-reveal 700ms var(--ease-out-soft);
+}
+
 .app-dialog::backdrop {
   background: rgb(8 9 11 / 0.55);
   animation: fade-in 160ms ease-out;
@@ -181,12 +204,23 @@
 
 /*
  * Ledger rule: the accountant's double underline under a total. Used only on
- * the month total and the budget amount, never elsewhere.
+ * the budget amount on the Insights page.
  */
 @utility ledger-rule {
   display: inline-block;
   padding-bottom: 4px;
   border-bottom: 3px double color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/*
+ * A category's display colour for the current theme, as var(--category).
+ * The two inputs come from categoryColorVars() in lib/categoryColor.ts.
+ */
+@utility category-color {
+  --category: var(--category-light);
+  @variant dark {
+    --category: var(--category-dark);
+  }
 }
 
 /* Amounts line up in columns when every digit has the same width. */

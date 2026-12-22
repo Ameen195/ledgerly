@@ -16,7 +16,6 @@ export function Sidebar() {
       </div>
 
       <Button
-        variant="secondary"
         onClick={openAddExpense}
         className="mt-8 w-full"
         leadingIcon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.25} />}

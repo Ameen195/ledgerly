@@ -16,9 +16,9 @@ export function BackupReminder({ state }: { state: BackupState }) {
   return (
     <section
       aria-labelledby="backup-reminder-title"
-      className="mb-4 flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center lg:mb-6"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-elevated text-muted">
         <ShieldCheck aria-hidden="true" className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
@@ -33,7 +33,7 @@ export function BackupReminder({ state }: { state: BackupState }) {
         <Button variant="ghost" size="sm" onClick={() => void import('../../db/dataTransfer').then((m) => m.snoozeBackupReminder(BACKUP_SNOOZE_DAYS))}>
           Later
         </Button>
-        <Button size="sm" onClick={() => void exportData('json')} disabled={busy !== null} aria-busy={busy === 'json'}>
+        <Button variant="secondary" size="sm" onClick={() => void exportData('json')} disabled={busy !== null} aria-busy={busy === 'json'}>
           {busy === 'json' ? 'Preparing…' : 'Download backup'}
         </Button>
       </div>

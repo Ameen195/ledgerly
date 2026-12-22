@@ -5,6 +5,8 @@ import { useSyncExternalStore } from 'react'
  * and re-read them whenever the `.dark` class on <html> changes.
  */
 export interface ThemeColors {
+  /** Which theme these colours belong to. */
+  theme: 'light' | 'dark'
   accent: string
   accentSoft: string
   ink: string
@@ -18,6 +20,7 @@ function read(): ThemeColors {
   const style = getComputedStyle(document.documentElement)
   const v = (name: string) => style.getPropertyValue(name).trim()
   return {
+    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
     accent: v('--accent'),
     accentSoft: v('--accent-soft'),
     ink: v('--ink'),
