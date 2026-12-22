@@ -161,11 +161,8 @@ function CategoryOverviewCard({ expenses, categoriesById, currency }: CategoryOv
       <CategoryBreakdown
         totals={totalsByCategory(expenses)}
         categoriesById={categoriesById}
-        totalMinor={sumMinor(expenses)}
         currency={currency}
         limit={6}
-        donutSize={144}
-        layout="overview"
       />
     </DashboardCard>
   )

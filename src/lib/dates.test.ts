@@ -4,6 +4,7 @@ import {
   daysInMonth,
   formatDayHeading,
   formatMonthLabel,
+  formatDayRange,
   formatShortDate,
   isValidIsoDate,
   isValidMonth,
@@ -77,4 +78,9 @@ describe('formatting', () => {
   })
 
   it('formats short dates', () => expect(formatShortDate('2026-12-05')).toBe('5 Dec 2026'))
+
+  it('formats the first days of a month as a range, or as one day', () => {
+    expect(formatDayRange('2026-11', 22)).toBe('1–22 Nov')
+    expect(formatDayRange('2026-12', 1)).toBe('1 Dec')
+  })
 })

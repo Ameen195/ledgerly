@@ -15,15 +15,14 @@ export interface DonutSlice {
 
 interface CategoryDonutProps {
   slices: DonutSlice[]
-  totalMinor: number
   currency: string
   size?: number
-  /** Text for the middle; the month total when left out. */
-  center?: { label: string; value: string }
+  /** Text for the middle. */
+  center: { label: string; value: string }
 }
 
-/** Category share donut with the month total (or `center`) in the middle. */
-export default function CategoryDonut({ slices, totalMinor, currency, size = 200, center }: CategoryDonutProps) {
+/** Category share donut with a short text in the middle. */
+export default function CategoryDonut({ slices, currency, size = 200, center }: CategoryDonutProps) {
   const animate = useChartAnimation(slices.map((s) => `${s.name}:${s.share}`).join('|'))
   const colors = useThemeColors()
 
@@ -69,19 +68,10 @@ export default function CategoryDonut({ slices, totalMinor, currency, size = 200
         />
       </PieChart>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-        {center ? (
-          <div style={{ maxWidth: size * 0.58 }}>
-            <p className="tabular text-xl leading-tight font-semibold text-ink">{center.value}</p>
-            <p className="truncate text-xs text-muted">{center.label}</p>
-          </div>
-        ) : (
-          <div>
-            <p className="text-xs text-muted">Total</p>
-            <p className="tabular mt-0.5 text-lg font-medium text-ink">
-              {formatMinor(totalMinor, currency, { compact: totalMinor >= 10_000_000 })}
-            </p>
-          </div>
-        )}
+        <div style={{ maxWidth: size * 0.58 }}>
+          <p className="tabular text-xl leading-tight font-semibold text-ink">{center.value}</p>
+          <p className="truncate text-xs text-muted">{center.label}</p>
+        </div>
       </div>
     </figure>
   )

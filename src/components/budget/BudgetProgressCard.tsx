@@ -5,14 +5,14 @@ import { formatMonthLabel } from '../../lib/dates'
 import { formatMinor, roundDownEstimate } from '../../lib/money'
 import { useUiStore } from '../../store/uiStore'
 import { Button } from '../ui/Button'
-import { Card, CardHeader } from '../ui/Card'
-import { Skeleton } from '../ui/Skeleton'
+import { DashboardCard } from '../dashboard/DashboardCard'
+import { CardHeader } from '../ui/Card'
 import { BudgetBar, BudgetStatusChip } from './BudgetStatus'
 
 interface BudgetProgressCardProps {
   month: string
-  spentMinor: number | undefined
-  budgets: Budget[] | undefined
+  spentMinor: number
+  budgets: Budget[]
   currency: string
 }
 
@@ -22,24 +22,14 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
   const monthName = formatMonthLabel(month).split(' ')[0]
   const titleId = `budget-${month}`
 
-  if (spentMinor === undefined || budgets === undefined) {
-    return (
-      <Card as="section" aria-labelledby={titleId}>
-        <CardHeader id={titleId} title="Monthly budget" />
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="mt-4 h-2.5 w-full rounded-full" />
-      </Card>
-    )
-  }
-
   const budget = resolveBudget(budgets, month)
 
   if (!budget) {
     return (
-      <Card as="section" aria-labelledby={titleId}>
+      <DashboardCard labelledBy={titleId}>
         <CardHeader id={titleId} title="Monthly budget" />
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-elevated text-muted">
             <PiggyBank aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </span>
           <div>
@@ -50,7 +40,7 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
         <Button variant="secondary" className="mt-4 w-full" onClick={() => openBudgetDialog(month)}>
           Set a budget
         </Button>
-      </Card>
+      </DashboardCard>
     )
   }
 
@@ -61,7 +51,7 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
   const showProjection = projection !== null && status.state !== 'over' && projection > limitMinor
 
   return (
-    <Card as="section" aria-labelledby={titleId}>
+    <DashboardCard labelledBy={titleId}>
       <CardHeader
         id={titleId}
         title="Monthly budget"
@@ -85,29 +75,32 @@ export function BudgetProgressCard({ month, spentMinor, budgets, currency }: Bud
         <span>
           <span className="tabular font-medium text-ink">{Math.round(status.ratio * 100)}%</span> used
         </span>
-        <span className="ml-auto">
-          <span className="tabular font-medium text-ink">
-            {formatMinor(status.state === 'over' ? status.overMinor : status.remainingMinor, currency)}
-          </span>{' '}
-          {status.state === 'over' ? 'over' : 'left'}
-        </span>
       </div>
 
-      {allowance !== null || showProjection ? (
-        <p className="mt-3 text-sm text-muted">
+      <div className="mt-4 space-y-1 border-t border-line pt-4 text-sm text-muted">
+        <p>
+          <span className="whitespace-nowrap">
+            <span className="tabular font-medium text-ink">
+              {formatMinor(status.state === 'over' ? status.overMinor : status.remainingMinor, currency)}
+            </span>{' '}
+            {status.state === 'over' ? 'over' : 'left'}
+          </span>
           {allowance !== null ? (
             <>
-              <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(allowance), currency)}</span>/day available.{' '}
-            </>
-          ) : null}
-          {showProjection ? (
-            <>
-              At this pace you’ll spend about <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(projection), currency)}</span> by
-              month end.
+              {' · '}
+              <span className="whitespace-nowrap">
+                <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(allowance), currency)}</span>/day available
+              </span>
             </>
           ) : null}
         </p>
-      ) : null}
-    </Card>
+        {showProjection ? (
+          <p>
+            At this pace you’ll spend about <span className="tabular font-medium text-ink">{formatMinor(roundDownEstimate(projection), currency)}</span> by
+            month end.
+          </p>
+        ) : null}
+      </div>
+    </DashboardCard>
   )
 }

@@ -14,6 +14,7 @@ export interface ThemeColors {
   line: string
   surface: string
   elevated: string
+  chartBar: string
 }
 
 function read(): ThemeColors {
@@ -28,6 +29,7 @@ function read(): ThemeColors {
     line: v('--line'),
     surface: v('--surface'),
     elevated: v('--elevated'),
+    chartBar: v('--chart-bar'),
   }
 }
 

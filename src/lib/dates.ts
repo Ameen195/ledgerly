@@ -91,6 +91,11 @@ export function formatDayMonth(date: string): string {
   return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: 'numeric', month: 'short' }).format(parseIsoDate(date))
 }
 
+/** The first days of a month: ("2026-11", 22) -> "1–22 Nov" */
+export function formatDayRange(month: string, throughDay: number): string {
+  return `${throughDay > 1 ? `1–${throughDay}` : '1'} ${formatMonthShort(month)}`
+}
+
 /** "2026-12-05" -> "5 Dec 2026" */
 export function formatShortDate(date: string): string {
   return new Intl.DateTimeFormat(DISPLAY_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }).format(

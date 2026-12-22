@@ -10,33 +10,19 @@ import { CategoryIcon } from '../expenses/CategoryIcon'
 interface CategoryBreakdownProps {
   totals: CategoryTotal[]
   categoriesById: Map<number, StoredCategory>
-  totalMinor: number
   currency: string
   /** Show at most this many rows in the legend (the rest are summed into "More"). */
   limit?: number
-  donutSize?: number
-  /**
-   * "stacked": donut with the total, above a compact list.
-   * "overview" (the dashboard): larger rows beside a small donut that names the
-   * top category, because the total is already shown in the hero card. It adapts
-   * to the width of its card, not the window.
-   */
-  layout?: 'stacked' | 'overview'
 }
 
 const percent = (share: number) => (share > 0 && share < 0.01 ? '<1%' : `${Math.round(share * 100)}%`)
 
-/** Donut + ranked list with share bars. The list itself is readable text, not just colour. */
-export function CategoryBreakdown({
-  totals,
-  categoriesById,
-  totalMinor,
-  currency,
-  limit,
-  donutSize = 180,
-  layout = 'stacked',
-}: CategoryBreakdownProps) {
-  const overview = layout === 'overview'
+/**
+ * Small donut + ranked list with share bars. The list itself is readable text,
+ * not just colour. The donut names the top category, because both pages already
+ * show the total at the top. It adapts to the width of its card, not the window.
+ */
+export function CategoryBreakdown({ totals, categoriesById, currency, limit }: CategoryBreakdownProps) {
   const slices = totals.map((t) => {
     const category = categoriesById.get(t.categoryId)
     return {
@@ -55,41 +41,37 @@ export function CategoryBreakdown({
   const hiddenTotal = hidden.reduce((s, x) => s + x.totalMinor, 0)
   const top = slices[0]
   // One category is a full ring, which says nothing the list doesn't.
-  const showDonut = !overview || slices.length > 1
+  const showDonut = top !== undefined && slices.length > 1
 
   return (
-    <div className={cn(overview && '@container')}>
-      <div className={cn(overview && 'grid items-center gap-6 @lg:gap-8', overview && showDonut && '@lg:grid-cols-[auto_1fr]')}>
+    <div className="@container">
+      <div className={cn('grid items-center gap-6 @lg:gap-8', showDonut && '@lg:grid-cols-[auto_1fr]')}>
         {showDonut ? (
           <CategoryDonut
             slices={slices}
-            totalMinor={totalMinor}
             currency={currency}
-            size={donutSize}
-            center={overview && top ? { value: percent(top.share), label: top.name } : undefined}
+            size={144}
+            center={{ value: percent(top.share), label: top.name }}
           />
         ) : null}
 
-        <ul className={cn(overview ? 'grid gap-x-10 gap-y-4 @4xl:grid-cols-2' : 'mt-5 space-y-3')}>
+        <ul className="grid gap-x-10 gap-y-4 @4xl:grid-cols-2">
           {shown.map((s) => (
             <li key={s.categoryId} className="flex items-center gap-3">
-              <CategoryIcon icon={s.icon} color={s.color} size={overview ? 'md' : 'sm'} />
+              <CategoryIcon icon={s.icon} color={s.color} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="truncate font-medium text-ink">{s.name}</span>
                   <span className="tabular shrink-0 font-medium text-ink">{formatMinor(s.totalMinor, currency)}</span>
                 </div>
-                <div className={cn('flex items-center gap-2', overview ? 'mt-1' : 'mt-1.5')}>
-                  <div className={cn('flex-1 overflow-hidden rounded-full', overview ? 'h-2.5 bg-line' : 'h-1.5 bg-elevated')}>
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
                     <div
-                      className={cn(
-                        'category-color h-full rounded-full bg-(--category) transition-[width] duration-500 ease-out-soft',
-                        overview && 'fill-in',
-                      )}
-                      style={{ ...categoryColorVars(s.color), width: `${Math.max(s.share * 100, overview ? 2 : 1)}%` }}
+                      className="category-color fill-in h-full rounded-full bg-(--category) transition-[width] duration-500 ease-out-soft"
+                      style={{ ...categoryColorVars(s.color), width: `${Math.max(s.share * 100, 2)}%` }}
                     />
                   </div>
-                  <span className={cn('tabular w-9 shrink-0 text-right text-muted', overview ? 'text-[13px]' : 'text-xs')}>{percent(s.share)}</span>
+                  <span className="tabular w-9 shrink-0 text-right text-[13px] text-muted">{percent(s.share)}</span>
                 </div>
               </div>
             </li>
@@ -98,7 +80,7 @@ export function CategoryBreakdown({
       </div>
 
       {hidden.length > 0 ? (
-        <p className={cn('text-muted', overview ? 'mt-4 text-[13px]' : 'mt-3 text-xs')}>
+        <p className="mt-4 text-[13px] text-muted">
           + {hidden.length} more {hidden.length === 1 ? 'category' : 'categories'} · {formatMinor(hiddenTotal, currency)}
         </p>
       ) : null}

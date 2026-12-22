@@ -1,16 +1,15 @@
-import { CalendarDays } from 'lucide-react'
 import type { Budget } from '../../types/domain'
 import { budgetStatus, dailyAllowance, resolveBudget } from '../../lib/budget'
 import { cn } from '../../lib/cn'
-import { elapsedDays, type MonthComparison } from '../../lib/summary'
-import { formatMonthLabel, formatMonthShort, shiftMonth } from '../../lib/dates'
+import type { MonthComparison } from '../../lib/summary'
+import { formatMonthLabel } from '../../lib/dates'
 import { formatMinor, roundDownEstimate } from '../../lib/money'
 import { useUiStore } from '../../store/uiStore'
 import { BudgetBar, BudgetStatusChip } from '../budget/BudgetStatus'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { AnimatedAmount } from './AnimatedAmount'
-import { ChangeBadge } from './ChangeBadge'
+import { ComparisonText } from './ComparisonText'
 
 interface HeroCardProps {
   month: string
@@ -53,29 +52,6 @@ export function HeroCard({ month, spentMinor, transactionCount, comparison, budg
         <BudgetPrompt month={month} />
       )}
     </Card>
-  )
-}
-
-/** Change against the same days of last month, or why there is nothing to compare with. */
-function ComparisonText({ comparison, month, currency }: { comparison: MonthComparison; month: string; currency: string }) {
-  const previous = formatMonthShort(shiftMonth(month, -1))
-
-  if (comparison.kind === 'change') {
-    const { throughDay } = comparison
-    const comparedTo = throughDay === null ? previous : throughDay === 1 ? `1 ${previous}` : `1–${throughDay} ${previous}`
-    return <ChangeBadge change={comparison.change} comparedTo={comparedTo} currency={currency} />
-  }
-
-  const text = {
-    'first-month': 'First month tracked',
-    'previous-empty': `Nothing recorded in ${previous}`,
-    'previous-later': `Nothing spent by ${elapsedDays(month)} ${previous}`,
-  }[comparison.kind]
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <CalendarDays aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-      {text}
-    </span>
   )
 }
 

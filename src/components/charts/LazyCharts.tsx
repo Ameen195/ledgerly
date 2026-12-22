@@ -50,7 +50,7 @@ export function SpendingPaceChart(props: ComponentProps<typeof SpendingPaceChart
 }
 
 export function DailyBarChart(props: ComponentProps<typeof DailyBarChartImpl>) {
-  const height = props.height ?? 220
+  const height = props.height ?? 240
   const ref = useRef<HTMLDivElement>(null)
   const near = useNearViewport(ref)
   const fallback = <Skeleton className="w-full" style={{ height }} />

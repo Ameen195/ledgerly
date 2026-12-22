@@ -24,6 +24,9 @@ export function ExpenseCard({ expense, category, currency, showDate, compact = f
   const openEditExpense = useUiStore((s) => s.openEditExpense)
   const categoryName = category?.name ?? 'Unknown category'
   const title = expense.note || categoryName
+  // Beside a date, the category is only worth a mention if the title isn't already saying it.
+  const titleIsCategory = title.trim().toLowerCase() === categoryName.toLowerCase()
+  const details = showDate ? (titleIsCategory ? showDate : `${categoryName} · ${showDate}`) : categoryName
   const amount = formatMinor(expense.amountMinor, currency)
 
   return (
@@ -48,8 +51,7 @@ export function ExpenseCard({ expense, category, currency, showDate, compact = f
           <span className="sr-only">,</span>
         </span>
         <span className="relative block truncate text-[13px] text-muted">
-          {categoryName}
-          {showDate ? ` · ${showDate}` : null}
+          {details}
           <span className="sr-only">,</span>
         </span>
       </span>

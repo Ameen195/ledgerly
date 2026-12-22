@@ -18,20 +18,22 @@ export function ChangeBadge({ change, comparedTo, currency }: ChangeBadgeProps) 
   const amount = formatMinor(Math.abs(change.deltaMinor), currency)
   const percent = change.ratio === null ? null : `${Math.round(Math.abs(change.ratio) * 100)}%`
 
-  const visible =
-    change.direction === 'flat' ? `Same as ${comparedTo}` : `${percent ?? amount} ${change.direction === 'up' ? 'more' : 'less'} than ${comparedTo}`
+  const text = change.direction === 'flat' ? 'Same as' : `${percent ?? amount} ${change.direction === 'up' ? 'more' : 'less'} than`
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 font-medium',
+        'inline-flex items-start gap-1 font-medium',
         change.direction === 'up' && 'text-warning',
         change.direction === 'down' && 'text-success',
         change.direction === 'flat' && 'text-muted',
       )}
     >
-      <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
-      {visible}
+      {/* One line tall, so it stays beside the first line when the text wraps. */}
+      <Icon aria-hidden="true" className="h-[1lh] w-3.5 shrink-0" strokeWidth={2.25} />
+      <span>
+        {text} <span className="whitespace-nowrap">{comparedTo}</span>
+      </span>
     </span>
   )
 }

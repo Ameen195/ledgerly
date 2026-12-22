@@ -51,6 +51,7 @@
   --warning-soft: #fbefdc;
   --danger: #b3261e;
   --danger-soft: #fbe5e3;
+  --chart-bar: #7485a1; /* 3.7:1 on --surface; far enough from --accent for colour-blind readers */
   --shadow-color: 30 25 15;
 }
 
@@ -73,6 +74,7 @@
   --warning-soft: #2e2312;
   --danger: #f07167;
   --danger-soft: #2f1816;
+  --chart-bar: #7486a3; /* 4.8:1 on --surface */
   --shadow-color: 0 0 0;
 }
 
